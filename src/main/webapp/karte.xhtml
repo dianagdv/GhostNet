@@ -1,0 +1,87 @@
+<ui:composition
+  xmlns="http://www.w3.org/1999/xhtml"
+  xmlns:h="jakarta.faces.html"
+  xmlns:ui="jakarta.faces.facelets"
+  template="/WEB-INF/templates/layout.xhtml"
+>
+  <ui:define name="titel">Weltkarte – GhostNet</ui:define>
+
+  <ui:define name="kopf">
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha512-Zcn6bjR/8RZbLEpLIeOwNtzREBAJnUKESxces60Mpoj+2okopSAcSUIUOseddDm0cxnGQzxIR7vJgsLZbdLE3w=="
+      crossorigin=""
+    />
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha512-BwHfrr4c9kmRkLw6iXFdzcdWV/PGkVgiIyIWLLlTSXzWQzxuSg4DiQUCpauz/EWjgk5TYQqX/kvn9pG1NpYfqg=="
+      crossorigin=""
+    >
+      //
+    </script>
+  </ui:define>
+
+  <ui:define name="inhalt">
+    <!-- Nicht angemeldet: Hinweis statt Karte -->
+    <h:panelGroup
+      layout="block"
+      styleClass="karte schmal"
+      rendered="#{not anmeldung.angemeldet}"
+    >
+      <h2>Weltkarte der Geisternetze</h2>
+      <p>
+        Die Weltkarte mit den noch nicht geborgenen Netzen ist für bergende
+        Personen gedacht.
+      </p>
+      <p>
+        <h:link outcome="/login" value="Anmelden" styleClass="button primaer" />
+        <h:link
+          outcome="/registrierung"
+          value="Als bergende Person registrieren"
+          styleClass="button hell"
+        />
+      </p>
+    </h:panelGroup>
+
+    <!-- Angemeldet: Karte -->
+    <h:panelGroup
+      layout="block"
+      styleClass="karte"
+      rendered="#{anmeldung.angemeldet}"
+    >
+      <h2>Noch nicht geborgene Geisternetze</h2>
+      <p class="klein">
+        #{karte.offeneNetze.size()} Netze mit Status „Gemeldet“ oder „Bergung
+        bevorstehend“. Klicke auf einen Punkt für Details. Freie Netze kannst du
+        direkt übernehmen, deine eigenen direkt als geborgen melden.
+      </p>
+
+      <div class="legende">
+        <span><i class="punkt frei"></i>noch frei (ohne bergende Person)</span>
+        <span><i class="punkt meins"></i>von dir übernommen</span>
+        <span><i class="punkt andere"></i>von jemand anderem übernommen</span>
+      </div>
+
+      <div id="weltkarte" data-netze="#{karte.netzeAlsJson}">
+        Die Karte wird geladen …
+      </div>
+
+      <h:form id="kartenAktion" styleClass="versteckt">
+        <h:inputHidden id="netzId" value="#{karte.netzId}" />
+        <h:commandButton
+          id="uebernehmen"
+          action="#{karte.bergungUebernehmen}"
+          value="übernehmen"
+        />
+        <h:commandButton
+          id="geborgen"
+          action="#{karte.alsGeborgenMelden}"
+          value="geborgen"
+        />
+      </h:form>
+
+      <h:outputScript name="js/karte.js" />
+    </h:panelGroup>
+  </ui:define>
+</ui:composition>

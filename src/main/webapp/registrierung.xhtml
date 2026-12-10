@@ -1,0 +1,100 @@
+<ui:composition
+  xmlns="http://www.w3.org/1999/xhtml"
+  xmlns:h="jakarta.faces.html"
+  xmlns:f="jakarta.faces.core"
+  xmlns:ui="jakarta.faces.facelets"
+  xmlns:a="jakarta.faces.passthrough"
+  template="/WEB-INF/templates/layout.xhtml"
+>
+  <ui:define name="titel">Registrieren – GhostNet</ui:define>
+
+  <ui:define name="inhalt">
+    <section class="karte schmal">
+      <h2>Registrierung für bergende Personen</h2>
+      <p class="klein">
+        Name und Telefonnummer sind Pflicht, damit dich andere bei Rückfragen
+        erreichen.
+      </p>
+
+      <h:form id="registrierungForm">
+        <h:panelGrid
+          columns="2"
+          styleClass="formular"
+          columnClasses="label,feld"
+        >
+          <h:outputLabel for="name" value="Name" />
+          <h:panelGroup>
+            <h:inputText
+              id="name"
+              value="#{registrierung.person.name}"
+              required="true"
+              requiredMessage="Bitte einen Namen angeben"
+              a:placeholder="Vor- und Nachname"
+            />
+            <h:message for="name" styleClass="fehler block" />
+          </h:panelGroup>
+
+          <h:outputLabel for="telefon" value="Telefonnummer" />
+          <h:panelGroup>
+            <h:inputText
+              id="telefon"
+              value="#{registrierung.person.telefonnummer}"
+              required="true"
+              requiredMessage="Bitte eine Telefonnummer angeben"
+              a:placeholder="+49 170 1234567"
+            />
+            <h:message for="telefon" styleClass="fehler block" />
+          </h:panelGroup>
+
+          <h:outputLabel for="benutzername" value="Benutzername" />
+          <h:panelGroup>
+            <h:inputText
+              id="benutzername"
+              value="#{registrierung.person.benutzername}"
+              required="true"
+              requiredMessage="Bitte einen Benutzernamen angeben"
+            />
+            <h:message for="benutzername" styleClass="fehler block" />
+          </h:panelGroup>
+
+          <h:outputLabel for="passwort" value="Passwort" />
+          <h:panelGroup>
+            <h:inputSecret
+              id="passwort"
+              value="#{registrierung.passwort}"
+              required="true"
+              requiredMessage="Bitte ein Passwort angeben"
+              validatorMessage="Das Passwort muss mindestens #{registrierung.passwortMindestlaenge} Zeichen lang sein"
+            >
+              <f:validateLength
+                minimum="#{registrierung.passwortMindestlaenge}"
+              />
+            </h:inputSecret>
+            <h:message for="passwort" styleClass="fehler block" />
+          </h:panelGroup>
+
+          <h:outputLabel for="passwort2" value="Passwort wiederholen" />
+          <h:panelGroup>
+            <h:inputSecret
+              id="passwort2"
+              value="#{registrierung.passwortWiederholung}"
+              required="true"
+              requiredMessage="Bitte das Passwort wiederholen"
+            />
+            <h:message for="passwort2" styleClass="fehler block" />
+          </h:panelGroup>
+        </h:panelGrid>
+
+        <h:commandButton
+          value="Registrieren"
+          action="#{registrierung.registrieren}"
+          styleClass="button primaer"
+        />
+      </h:form>
+
+      <p class="klein">
+        Schon registriert? <h:link outcome="/login" value="Zur Anmeldung" />
+      </p>
+    </section>
+  </ui:define>
+</ui:composition>

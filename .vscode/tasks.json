@@ -1,0 +1,25 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "GhostNet: Starten (Tomcat)",
+            "type": "shell",
+            "command": "mvn clean package cargo:run",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "GhostNet: Bauen (WAR)",
+            "type": "shell",
+            "command": "mvn clean package",
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "MySQL starten (Docker)",
+            "type": "shell",
+            "command": "docker compose up -d",
+            "problemMatcher": []
+        }
+    ]
+}

@@ -1,0 +1,16 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: ghostnet-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ghostnet
+      MYSQL_USER: ghostnet
+      MYSQL_PASSWORD: ghostnet
+    ports:
+      - "3306:3306"
+    volumes:
+      - ghostnet-data:/var/lib/mysql
+
+volumes:
+  ghostnet-data:

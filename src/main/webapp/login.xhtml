@@ -1,0 +1,36 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="titel">Anmelden – GhostNet</ui:define>
+
+    <ui:define name="inhalt">
+        <section class="karte schmal">
+            <h2>Anmelden als bergende Person</h2>
+            <p class="klein">Bergende Personen können sich für Netze eintragen und sie als geborgen melden.</p>
+
+            <h:form id="loginForm">
+                <h:panelGrid columns="2" styleClass="formular" columnClasses="label,feld">
+                    <h:outputLabel for="benutzername" value="Benutzername"/>
+                    <h:panelGroup>
+                        <h:inputText id="benutzername" value="#{login.benutzername}" required="true"
+                                     requiredMessage="Bitte den Benutzernamen eingeben"/>
+                        <h:message for="benutzername" styleClass="fehler block"/>
+                    </h:panelGroup>
+
+                    <h:outputLabel for="passwort" value="Passwort"/>
+                    <h:panelGroup>
+                        <h:inputSecret id="passwort" value="#{login.passwort}" required="true"
+                                       requiredMessage="Bitte das Passwort eingeben"/>
+                        <h:message for="passwort" styleClass="fehler block"/>
+                    </h:panelGroup>
+                </h:panelGrid>
+
+                <h:commandButton value="Anmelden" action="#{login.anmelden}" styleClass="button primaer"/>
+            </h:form>
+
+            <p class="klein">Noch kein Konto? <h:link outcome="/registrierung" value="Jetzt als bergende Person registrieren"/></p>
+        </section>
+    </ui:define>
+</ui:composition>

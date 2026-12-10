@@ -1,0 +1,227 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:a="jakarta.faces.passthrough"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="titel">GhostNet – Geisternetze melden und bergen</ui:define>
+
+    <ui:define name="inhalt">
+
+        <!-- ============================================ Neues Netz melden -->
+        <section class="karte">
+            <h2>Neues Geisternetz melden</h2>
+            <h:form id="meldeForm">
+                <h:panelGrid columns="3" styleClass="formular" columnClasses="label,feld,fehlertext">
+                    <h:outputLabel for="lat" value="Breitengrad (Lat)"/>
+                    <h:inputText id="lat" value="#{netzController.neuesNetz.breitengrad}" a:placeholder="z. B. 54,321">
+                        <f:converter converterId="ghostnet.Dezimalzahl"/>
+                    </h:inputText>
+                    <h:message for="lat" styleClass="fehler"/>
+
+                    <h:outputLabel for="lon" value="Längengrad (Lon)"/>
+                    <h:inputText id="lon" value="#{netzController.neuesNetz.laengengrad}" a:placeholder="z. B. 10,123">
+                        <f:converter converterId="ghostnet.Dezimalzahl"/>
+                    </h:inputText>
+                    <h:message for="lon" styleClass="fehler"/>
+
+                    <h:outputLabel for="groesse" value="Geschätzte Größe (m²)"/>
+                    <h:inputText id="groesse" value="#{netzController.neuesNetz.geschaetzteGroesse}" a:placeholder="z. B. 25">
+                        <f:converter converterId="ghostnet.Dezimalzahl"/>
+                    </h:inputText>
+                    <h:message for="groesse" styleClass="fehler"/>
+
+                    <h:outputLabel for="anonym" value="Anonym melden"/>
+                    <h:selectBooleanCheckbox id="anonym" value="#{netzController.anonym}">
+                        <f:ajax render="melderFelder"/>
+                    </h:selectBooleanCheckbox>
+                    <h:outputText value=""/>
+                </h:panelGrid>
+
+                <h:panelGroup id="melderFelder" layout="block">
+                    <h:panelGrid columns="3" styleClass="formular" columnClasses="label,feld,fehlertext"
+                                 rendered="#{not netzController.anonym}">
+                        <h:outputLabel for="melderName" value="Dein Name"/>
+                        <h:inputText id="melderName" value="#{netzController.melder.name}" required="true"
+                                     requiredMessage="Bitte einen Namen angeben (oder anonym melden)"/>
+                        <h:message for="melderName" styleClass="fehler"/>
+
+                        <h:outputLabel for="melderTelefon" value="Telefon für Rückfragen"/>
+                        <h:inputText id="melderTelefon" value="#{netzController.melder.telefonnummer}" required="true"
+                                     requiredMessage="Bitte eine Telefonnummer angeben (oder anonym melden)"
+                                     a:placeholder="+49 170 1234567"/>
+                        <h:message for="melderTelefon" styleClass="fehler"/>
+                    </h:panelGrid>
+                    <h:outputText rendered="#{netzController.anonym}" styleClass="klein hinweis-text"
+                                  value="Anonyme Meldungen brauchen weder Name noch Telefonnummer. Als verschollen melden ist allerdings nicht anonym möglich."/>
+                </h:panelGroup>
+
+                <h:commandButton value="Geisternetz melden" action="#{netzController.melden}" styleClass="button primaer">
+                    <f:ajax execute="@form" render="@form :listeForm :meldungen"/>
+                </h:commandButton>
+            </h:form>
+        </section>
+
+        <!-- ============================================ Als verschollen melden (nicht angemeldet) -->
+        <h:panelGroup id="verschollenBereich" layout="block">
+            <h:panelGroup layout="block" styleClass="karte hinweis"
+                          rendered="#{netzController.verschollenNetzId != null}">
+                <h2>Netz Nr. #{netzController.verschollenNetzId} als verschollen melden</h2>
+                <p class="klein">Verschollen-Meldungen sind nicht anonym möglich. Bitte gib deinen Namen und eine
+                    Telefonnummer für Rückfragen an.</p>
+                <h:form id="verschollenForm">
+                    <h:panelGrid columns="3" styleClass="formular" columnClasses="label,feld,fehlertext">
+                        <h:outputLabel for="vName" value="Dein Name"/>
+                        <h:inputText id="vName" value="#{netzController.verschollenMelder.name}" required="true"
+                                     requiredMessage="Bitte einen Namen angeben"/>
+                        <h:message for="vName" styleClass="fehler"/>
+
+                        <h:outputLabel for="vTelefon" value="Telefon für Rückfragen"/>
+                        <h:inputText id="vTelefon" value="#{netzController.verschollenMelder.telefonnummer}"
+                                     required="true" requiredMessage="Bitte eine Telefonnummer angeben"
+                                     a:placeholder="+49 170 1234567"/>
+                        <h:message for="vTelefon" styleClass="fehler"/>
+                    </h:panelGrid>
+
+                    <h:commandButton value="Als verschollen melden" action="#{netzController.verschollenBestaetigen}"
+                                     styleClass="button primaer">
+                        <f:ajax execute="@form" render=":verschollenBereich :listeForm :meldungen"/>
+                    </h:commandButton>
+                    <h:commandButton value="Abbrechen" action="#{netzController.verschollenAbbrechen}"
+                                     styleClass="button hell">
+                        <f:ajax execute="@this" render=":verschollenBereich"/>
+                    </h:commandButton>
+                </h:form>
+            </h:panelGroup>
+        </h:panelGroup>
+
+        <!-- ============================================ Liste -->
+        <section class="karte">
+            <h2>Registrierte Geisternetze</h2>
+            <h:form id="listeForm">
+                <div class="uebersicht">
+                    <span class="zahl">#{netzController.anzahlNochZuBergen}</span> Netze noch zu bergen,
+                    davon <span class="zahl">#{netzController.anzahlOhneBergendePerson}</span> noch ohne bergende Person.
+                    <h:link outcome="/karte" value="Auf der Weltkarte ansehen" rendered="#{anmeldung.angemeldet}"
+                            styleClass="karten-link"/>
+                </div>
+
+                <div class="filter">
+                    <h:panelGroup styleClass="nur-meine">
+                        <h:selectBooleanCheckbox id="nurOffen" value="#{netzController.nurNochZuBergen}">
+                            <f:ajax listener="#{netzController.neuLaden}" render="@form"/>
+                        </h:selectBooleanCheckbox>
+                        <h:outputLabel for="nurOffen" value="Nur noch zu bergende"/>
+                    </h:panelGroup>
+
+                    <h:outputLabel for="filter" value="Status: "/>
+                    <h:selectOneMenu id="filter" value="#{netzController.filterStatus}">
+                        <f:selectItem itemLabel="Alle" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{netzController.statusWerte}" var="s"
+                                       itemValue="#{s}" itemLabel="#{s.bezeichnung}"/>
+                        <f:ajax listener="#{netzController.neuLaden}" render="@form"/>
+                    </h:selectOneMenu>
+
+                    <h:panelGroup rendered="#{anmeldung.angemeldet}" styleClass="nur-meine">
+                        <h:selectBooleanCheckbox id="nurMeine" value="#{netzController.nurMeineNetze}">
+                            <f:ajax listener="#{netzController.neuLaden}" render="@form"/>
+                        </h:selectBooleanCheckbox>
+                        <h:outputLabel for="nurMeine" value="Nur meine Bergungen"/>
+                    </h:panelGroup>
+
+                    <h:panelGroup rendered="#{not anmeldung.angemeldet}" styleClass="klein">
+                        Um Netze zu bergen, bitte <h:link outcome="/login" value="anmelden"/>.
+                    </h:panelGroup>
+                </div>
+
+                <h:dataTable value="#{netzController.netze}" var="netz" styleClass="tabelle"
+                             rendered="#{not empty netzController.netze}">
+                    <h:column>
+                        <f:facet name="header">Nr.</f:facet>
+                        #{netz.id}
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Standort (Lat, Lon)</f:facet>
+                        <h:outputLink value="https://www.openstreetmap.org/?mlat=#{netz.breitengrad}&amp;mlon=#{netz.laengengrad}#map=10/#{netz.breitengrad}/#{netz.laengengrad}"
+                                      target="_blank">#{netz.standort}</h:outputLink>
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Größe (m²)</f:facet>
+                        <h:outputText value="#{netz.geschaetzteGroesse}">
+                            <f:convertNumber locale="de" maxFractionDigits="2"/>
+                        </h:outputText>
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Gemeldet</f:facet>
+                        <h:outputText value="#{netz.gemeldetAm}">
+                            <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm"/>
+                        </h:outputText>
+                        <div class="klein">
+                            <h:outputText value="anonym" rendered="#{netz.anonymGemeldet}"/>
+                            <h:outputText value="von #{netz.gemeldetVon.name}" rendered="#{not netz.anonymGemeldet}"/>
+                            <h:outputText value=" · #{netz.gemeldetVon.telefonnummer}"
+                                          rendered="#{not netz.anonymGemeldet and anmeldung.angemeldet}"/>
+                        </div>
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Status</f:facet>
+                        <span class="status status-#{netz.status}">#{netz.status.bezeichnung}</span>
+                        <h:panelGroup layout="block" styleClass="klein" rendered="#{netz.verschollenGemeldetVon != null}">
+                            gemeldet von #{netz.verschollenGemeldetVon.name}
+                            <h:outputText value=" · #{netz.verschollenGemeldetVon.telefonnummer}"
+                                          rendered="#{anmeldung.angemeldet}"/>
+                        </h:panelGroup>
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Bergende Person</f:facet>
+                        <h:outputText value="–" rendered="#{netz.bergendePerson == null and not netz.bergungMoeglich}"/>
+                        <h:outputText value="noch frei" styleClass="frei" rendered="#{netz.bergungMoeglich}"/>
+                        <h:panelGroup rendered="#{netz.bergendePerson != null}">
+                            #{netz.bergendePerson.name}
+                            <h:outputText value=" (du)" rendered="#{netzController.istMeinNetz(netz)}" styleClass="du"/>
+                            <h:panelGroup layout="block" styleClass="klein" rendered="#{anmeldung.angemeldet}">
+                                #{netz.bergendePerson.telefonnummer}
+                            </h:panelGroup>
+                        </h:panelGroup>
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Aktionen</f:facet>
+                        <div class="aktionen">
+                            <h:commandButton value="Bergung übernehmen" styleClass="button primaer klein-btn"
+                                             rendered="#{anmeldung.angemeldet and netz.bergungMoeglich}">
+                                <f:ajax listener="#{netzController.bergungUebernehmen(netz)}" render="@form :meldungen"/>
+                            </h:commandButton>
+
+                            <h:commandButton value="Als geborgen melden" styleClass="button erfolg klein-btn"
+                                             rendered="#{netzController.istMeinNetz(netz) and netz.bergungBevorstehend}">
+                                <f:ajax listener="#{netzController.alsGeborgenMelden(netz)}" render="@form :meldungen"/>
+                            </h:commandButton>
+
+                            <h:commandButton value="Bergung abgeben" styleClass="button hell klein-btn"
+                                             rendered="#{netzController.istMeinNetz(netz) and netz.bergungBevorstehend}">
+                                <f:ajax listener="#{netzController.bergungAbgeben(netz)}" render="@form :meldungen"/>
+                            </h:commandButton>
+
+                            <h:commandButton value="Verschollen melden" styleClass="button gefahr klein-btn"
+                                             rendered="#{netz.verschollenMeldbar}"
+                                             onclick="#{anmeldung.angemeldet ? 'return confirm(\'Netz wirklich als verschollen melden?\');' : ''}">
+                                <f:ajax listener="#{netzController.verschollenMelden(netz)}"
+                                        render="@form :meldungen :verschollenBereich"/>
+                            </h:commandButton>
+                        </div>
+                    </h:column>
+                </h:dataTable>
+
+                <h:outputText value="Keine Geisternetze gefunden."
+                              rendered="#{empty netzController.netze}" styleClass="leer"/>
+            </h:form>
+        </section>
+    </ui:define>
+</ui:composition>

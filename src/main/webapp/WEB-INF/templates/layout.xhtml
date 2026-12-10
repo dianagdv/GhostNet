@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html
+  xmlns="http://www.w3.org/1999/xhtml"
+  xmlns:h="jakarta.faces.html"
+  xmlns:ui="jakarta.faces.facelets"
+>
+  <h:head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><ui:insert name="titel">GhostNet</ui:insert></title>
+    <h:outputStylesheet name="css/style.css" />
+    <ui:insert name="kopf" />
+  </h:head>
+  <h:body>
+    <header>
+      <div class="kopf">
+        <div>
+          <h1><h:link outcome="/index" value="GhostNet" /></h1>
+          <p>Meldung und Bergung von Geisternetzen</p>
+        </div>
+        <nav>
+          <h:panelGroup rendered="#{anmeldung.angemeldet}" styleClass="nutzer">
+            <h:link outcome="/index" value="Netze" styleClass="nav-link" />
+            <h:link outcome="/karte" value="Weltkarte" styleClass="nav-link" />
+            <span
+              >Angemeldet als
+              <strong>#{anmeldung.anzeigeName}</strong> (bergende Person)</span
+            >
+            <h:form id="abmeldenForm" styleClass="inline">
+              <h:commandButton
+                value="Abmelden"
+                action="#{anmeldung.abmelden}"
+                styleClass="button hell"
+              />
+            </h:form>
+          </h:panelGroup>
+          <h:panelGroup rendered="#{not anmeldung.angemeldet}">
+            <h:link
+              outcome="/login"
+              value="Anmelden"
+              styleClass="button hell"
+            />
+            <h:link
+              outcome="/registrierung"
+              value="Als bergende Person registrieren"
+              styleClass="button hell"
+            />
+          </h:panelGroup>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div id="ajaxFehler" class="ajax-fehler" style="display: none"></div>
+
+      <h:panelGroup id="meldungen" layout="block">
+        <h:messages
+          globalOnly="true"
+          styleClass="meldungen"
+          infoClass="info"
+          errorClass="fehler"
+        />
+      </h:panelGroup>
+
+      <ui:insert name="inhalt" />
+    </main>
+
+    <script>
+      (function () {
+        var f = window.faces || window.jsf;
+        if (!f || !f.ajax) {
+          return;
+        }
+        f.ajax.addOnError(function (d) {
+          var box = document.getElementById("ajaxFehler");
+          if (!box) {
+            return;
+          }
+          box.textContent =
+            "Die Anfrage ist fehlgeschlagen: " +
+            (d.errorName ? d.errorName + " – " : "") +
+            (d.errorMessage || d.description || d.status) +
+            ". Bitte Seite neu laden (F5). Details stehen im VS-Code-Terminal.";
+          box.style.display = "block";
+        });
+      })();
+    </script>
+  </h:body>
+</html>
