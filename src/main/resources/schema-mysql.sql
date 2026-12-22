@@ -1,6 +1,6 @@
 
 CREATE DATABASE IF NOT EXISTS ghostnet CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS 'ghostnet'@'localhost' IDENTIFIED BY 'ghostnet';
+CREATE USER IF NOT EXISTS 'ghostnet'@'localhost' IDENTIFIED BY '1234';
 GRANT ALL PRIVILEGES ON ghostnet.* TO 'ghostnet'@'localhost';
 FLUSH PRIVILEGES;
 

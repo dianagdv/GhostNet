@@ -6,7 +6,7 @@ services:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: ghostnet
       MYSQL_USER: ghostnet
-      MYSQL_PASSWORD: ghostnet
+      MYSQL_PASSWORD: 1234
     ports:
       - "3306:3306"
     volumes:
